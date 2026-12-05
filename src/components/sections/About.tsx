@@ -8,6 +8,8 @@ import virginiaTechIcon from "@/components/images/virginia-tech-icon.png";
 import peratonIcon from "@/components/images/peraton-icon.png";
 import ibmIcon from "@/components/images/ibm-icon.png";
 import profilePhoto from "@/components/images/pfp.jpg";
+import belgiumSelfie from "@/components/images/belgium-selfie.jpg";
+import arloPhoto from "@/components/images/arlo-me.jpg";
 
 // TODO: replace these with your real schools. Add a new { ... } to add another.
 const education = [
@@ -93,7 +95,7 @@ export default function About() {
       <h2 className="reveal text-4xl font-bold md:text-5xl">About me</h2>
 
       {/* TODO: write 2-3 short paragraphs about who you are and what you enjoy building */}
-      {/* Intro on the left and photo on the right; on phones the photo goes on top (flex-col-reverse) */}
+      {/* Intro on the left and photos on the right; on phones the photos go on top (flex-col-reverse) */}
       <div className="mt-6 flex flex-col-reverse gap-10 md:flex-row md:items-start">
         <div className="max-w-3xl flex-1">
           <p className="reveal text-lg leading-relaxed text-muted">Hello, I&apos;m Pranav. I&apos;m a graduate from Virginia Tech and aspiring software engineer.
@@ -103,13 +105,38 @@ export default function About() {
           </p> */}
         </div>
 
-        <Image
-          src={profilePhoto}
-          alt="Portrait of Pranav Patel"
-          placeholder="blur" // shows a blurry preview while the full photo loads (works with imported images)
-          sizes="(min-width: 768px) 256px, 224px" // it's never wider than 256px, so don't download a huge version
-          className="reveal h-auto w-56 shrink-0 rounded-2xl shadow-lg md:w-64"
-        />
+        {/*
+          Photo collage: the headshot on the left, two smaller photos stacked on the right.
+          Fixed sizes + object-cover crop every photo to fit its box, whatever its original shape.
+          The headshot is 288px tall, and the two small ones are 138px + 12px gap + 138px = 288px, so the edges line up.
+        */}
+        <div className="flex shrink-0 gap-3 self-center md:self-start">
+          <Image
+            src={profilePhoto}
+            alt="Portrait of Pranav Patel"
+            placeholder="blur" // shows a blurry preview while the full photo loads (works with imported images)
+            sizes="208px" // matches w-52, so the browser never downloads a huge version
+            className="reveal h-72 w-52 rounded-2xl object-cover shadow-lg"
+          />
+
+          <div className="flex flex-col gap-3">
+            {/* Slight tilts and white borders make these two feel like prints laid on a table */}
+            <Image
+              src={belgiumSelfie}
+              alt="Pranav taking a selfie on a canal bridge in Belgium"
+              placeholder="blur"
+              sizes="128px"
+              className="reveal h-[138px] w-32 rotate-3 rounded-xl border-4 border-white object-cover object-[50%_70%] shadow-lg" // object-[50%_70%] keeps the face in frame
+            />
+            <Image
+              src={arloPhoto}
+              alt="Pranav and Arlo the dog sitting on the grass"
+              placeholder="blur"
+              sizes="128px"
+              className="reveal h-[138px] w-32 -rotate-2 rounded-xl border-4 border-white object-cover shadow-lg"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Two columns on bigger screens, stacked on phones */}

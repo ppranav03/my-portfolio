@@ -4,17 +4,32 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
+
+// A list of lines instead of String.raw, because the nose is a backtick (`), which would
+// end a template string. In normal strings, "\\" is how you write one backslash.
+const shark = [
+  "      .",
+  "\\_____)\\_____",
+  "/--v____ __`<",
+  "        )/",
+].join("\n");
+
 // Each fish: its ASCII art, where it sits, how far it drifts sideways (+ = right),
 // and how far it rises while you scroll the whole white area (parallax).
 // "><>" faces right, "<><" faces left, so `swim` matches the way each one points.
 // TODO: add more fish, or try a crab "(\/)(;,,;)(\/)" on the sea floor
 const fishes = [
-  { art: "><>", top: "8%", left: "15%", swim: 12, rise: -120 },
-  { art: "<><", top: "26%", left: "55%", swim: -10, rise: -60, accent: true },
-  { art: "><(((o>", top: "45%", left: "5%", swim: 16, rise: -160 },
+  { art: "<o)))><", top: "8%", left: "15%", swim: 12, rise: -120,},
+  { art: "><(((o>", top: "45%", left: "5%", swim: 16, rise: -160, accent: true },
   { art: "<o)))><", top: "64%", left: "35%", swim: -14, rise: -90 },
   { art: "><>", top: "80%", left: "60%", swim: 10, rise: -40 },
+  // The shark is 13 characters wide, almost the whole 112px column, so it uses a smaller
+  // font (small: true) to leave room for its 8px swim without getting cut off.
+  // It faces right (tail on the left, nose on the right), so it swims right (+).
+  { art: shark, top: "88%", left: "0%", swim: 8, rise: -30, small: true },
 ];
+
+
 
 const bubbles = [
   { char: "o", top: "15%", left: "75%" },
@@ -117,7 +132,7 @@ export default function UnderwaterMargin() {
       {fishes.map((fish, i) => (
         <pre
           key={i}
-          className={`fish absolute text-sm font-bold ${fish.accent ? "text-accent/70" : "text-hero/50"}`}
+          className={`fish absolute font-bold ${fish.small ? "text-xs" : "text-sm"} ${fish.accent ? "text-accent/70" : "text-hero/50"}`}
           style={{ top: fish.top, left: fish.left }}
           data-swim={fish.swim}
           data-rise={fish.rise}
