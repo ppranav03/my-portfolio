@@ -5,6 +5,7 @@ import resumeExtension from "@/components/images/resume-extension.png";
 import aviateAI from "@/components/images/aviate-ai.jpg";
 import gmap from "@/components/images/gmap.png";
 import wineML from "@/components/images/wine-ml.png";
+import murmur from "@/components/images/murmur.jpg"; // Photo by Annie Spratt on Unsplash (Unsplash License)
 
 // The `?` means a prop is optional. Leave out `image` and the card just has no picture.
 type ProjectCardProps = {
@@ -69,6 +70,13 @@ export default function Projects() {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {/* TODO: add your project cards here. To add a picture, put it in public/projects/ and pass its path: */}
         {/* <ProjectCard title="My App" description="..." image="/projects/my-app.png" imageAlt="Home screen of My App" /> */}
+        <ProjectCard
+          title="Murmur"
+          image={murmur}
+          imageAlt="Folded newspapers, with the Business section on top, lying on a dark wooden table"
+          description="A RAG app that answers questions about what the tech world is saying, with citations. It ingests TechCrunch and Hacker News posts, embeds them locally with bge-small into Supabase (pgvector), and retrieves with hybrid search (Postgres full-text plus vectors, merged by reciprocal rank fusion) before Groq writes a cited answer in a Streamlit UI. Every phase is scored on a 40-question eval set: the baseline found a relevant post in the top 5 for 94% of questions, and 94% of answers were judged faithful to their sources."
+          link={{ label: "GitHub", href: "https://github.com/ppranav03/murmur" }}
+        />
         <ProjectCard
           title="Referral Finder"
           description="A Chrome extension and React dashboard for job hunting. It finds LinkedIn referrals from your school for any job posting, groups saved jobs by role, duties, or skills using Gemini embeddings and KMeans, and tracks applications from Applied to Offer. Built with Flask, SQLite, React, and the Gemini API."
