@@ -6,6 +6,7 @@ import aviateAI from "@/components/images/aviate-ai.jpg";
 import gmap from "@/components/images/gmap.png";
 import wineML from "@/components/images/wine-ml.png";
 import murmur from "@/components/images/murmur.jpg"; // Photo by Jonathan Kemper on Unsplash (Unsplash License)
+import cardGallery from "@/components/images/card-gallery.png";
 
 // The `?` means a prop is optional. Leave out `image` and the card just has no picture.
 type ProjectCardProps = {
@@ -14,6 +15,7 @@ type ProjectCardProps = {
   image?: string | StaticImageData; // an imported image, or a path inside /public like "/projects/my-app.png"
   imageAlt?: string; // describe the image for screen readers
   link?: { label: string; href: string }; // e.g. { label: "GitHub", href: "https://github.com/..." }
+  liveUrl?: string; // where the project is hosted, shown as a "Live site" link next to `link`
 };
 
 // Pick an icon based on where the link goes
@@ -24,7 +26,7 @@ function LinkIcon({ href }: { href: string }) {
 }
 
 // A simple card for one project. Copy it, or turn the list below into data.
-function ProjectCard({ title, description, image, imageAlt, link }: ProjectCardProps) {
+function ProjectCard({ title, description, image, imageAlt, link, liveUrl }: ProjectCardProps) {
   return (
     <article className="overflow-hidden rounded-2xl border border-black/10 transition-colors hover:border-accent">
       {/* Only show the image box if an image was passed in */}
@@ -46,17 +48,31 @@ function ProjectCard({ title, description, image, imageAlt, link }: ProjectCardP
         <h3 className="text-xl font-bold">{title}</h3>
         <p className="mt-2 text-muted">{description}</p>
 
-        {link && (
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 font-bold text-accent hover:underline"
-          >
-            <LinkIcon href={link.href} />
-            {link.label}
-          </a>
-        )}
+        {/* The links sit in one row; flex-wrap moves the second one down if the card is narrow */}
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          {liveUrl && (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-bold text-accent hover:underline"
+            >
+              <FaArrowUpRightFromSquare className="size-3.5" />
+              Live site
+            </a>
+          )}
+          {link && (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-bold text-accent hover:underline"
+            >
+              <LinkIcon href={link.href} />
+              {link.label}
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -101,6 +117,14 @@ export default function Projects() {
           image={wineML}
           description="A machine learning pipeline that predicts a wine's price from its Wine Enthusiast review. It combines one-hot encoded country, province, variety, region and points with 5,000 TF-IDF features from the review text, and trains on a log-transformed price. It compares Linear Regression, Ridge, Lasso and Gradient Boosting on RMSE, MAE and R² using scikit-learn pipelines, and plots the boosting error against training iterations."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/wine_predictions_ml" }}
+        />
+        <ProjectCard
+          title="Card Gallery"
+          image={cardGallery}
+          imageAlt="The Card Gallery site: a grid of photos styled as trading cards, with one card tilted and glowing under the cursor"
+          description="A personal photo gallery styled as holographic Pokémon-style trading cards, built with plain HTML, CSS, and JavaScript. Visitors tear open a booster pack that deals the cards out face down; cards tilt and catch the light under the cursor or as you tilt your phone, rare cards glow and sparkle, and tapping one spins it to the center of the screen."
+          link={{ label: "GitHub", href: "https://github.com/ppranav03/card-gallery" }}
+          liveUrl="https://ppranav03.github.io/card-gallery/"
         />
       </div>
 
