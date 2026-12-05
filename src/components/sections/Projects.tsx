@@ -5,7 +5,7 @@ import resumeExtension from "@/components/images/resume-extension.png";
 import aviateAI from "@/components/images/aviate-ai.jpg";
 import gmap from "@/components/images/gmap.png";
 import wineML from "@/components/images/wine-ml.png";
-import murmur from "@/components/images/murmur.jpg"; // Photo by Annie Spratt on Unsplash (Unsplash License)
+import murmur from "@/components/images/murmur.jpg"; // Photo by Jonathan Kemper on Unsplash (Unsplash License)
 
 // The `?` means a prop is optional. Leave out `image` and the card just has no picture.
 type ProjectCardProps = {
@@ -73,8 +73,8 @@ export default function Projects() {
         <ProjectCard
           title="Murmur"
           image={murmur}
-          imageAlt="Folded newspapers, with the Business section on top, lying on a dark wooden table"
-          description="A RAG app that answers questions about what the tech world is saying, with citations. It ingests TechCrunch and Hacker News posts, embeds them locally with bge-small into Supabase (pgvector), and retrieves with hybrid search (Postgres full-text plus vectors, merged by reciprocal rank fusion) before Groq writes a cited answer in a Streamlit UI. Every phase is scored on a 40-question eval set: the baseline found a relevant post in the top 5 for 94% of questions, and 94% of answers were judged faithful to their sources."
+          imageAlt="A laptop screen showing the ChatGPT announcement page"
+          description="What is happening in the news right now? Built a RAG app that answers questions about tech news with cited sources, ingesting TechCrunch and Hacker News posts into a vector DB and retrieving them with hybrid search before an LLM writes the answer."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/murmur" }}
         />
         <ProjectCard
