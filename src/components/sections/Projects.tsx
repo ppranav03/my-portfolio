@@ -90,12 +90,12 @@ export default function Projects() {
           title="Murmur"
           image={murmur}
           imageAlt="A laptop screen showing the ChatGPT announcement page"
-          description="What is happening in the news right now? Built a RAG app that answers questions about tech news with cited sources, ingesting TechCrunch and Hacker News posts into a vector DB and retrieving them with hybrid search before an LLM writes the answer."
+          description="What are people talking about in tech news right now? Murmur is a RAG app that answers questions about tech news with cited sources and social media posts into a vector DB and retrieving them with hybrid search before an LLM writes the answer."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/murmur" }}
         />
         <ProjectCard
           title="Referral Finder"
-          description="A Chrome extension and React dashboard for job hunting. It finds LinkedIn referrals from your school for any job posting, groups saved jobs by role, duties, or skills using Gemini embeddings and KMeans, and tracks applications from Applied to Offer. Built with Flask, SQLite, React, and the Gemini API."
+          description="A Chrome extension and React dashboard for job hunting. It finds LinkedIn referrals from your school for any job posting, bunches saved jobs by role, duties, or skills using Gemini embeddings and KMeans, and tracks applications from Applied to Offer. Built with Flask, SQLite, React, and the Gemini API."
           image={resumeExtension}
           imageAlt="Referral Finder's Clusters tab, showing saved jobs grouped into Full Stack Cloud Engineering and General Software Engineering on a job map"
           link={{ label: "GitHub", href: "https://github.com/ppranav03/resume_extension" }}
