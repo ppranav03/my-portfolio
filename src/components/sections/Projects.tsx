@@ -90,12 +90,12 @@ export default function Projects() {
           title="Murmur"
           image={murmur}
           imageAlt="A laptop screen showing the ChatGPT announcement page"
-          description="What are people talking about in tech news right now? Murmur is a RAG app that answers questions about tech news with cited sources and social media posts into a vector DB and retrieving them with hybrid search before an LLM writes the answer."
+          description="What are people talking about in tech right now? An assistant that answers questions about the latest tech news and points back to where each answer came from, built with retrieval-augmented generation, a vector database, and large language models."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/murmur" }}
         />
         <ProjectCard
           title="Referral Finder"
-          description="A Chrome extension and React dashboard for job hunting. It finds LinkedIn referrals from your school for any job posting, bunches saved jobs by role, duties, or skills using Gemini embeddings and KMeans, and tracks applications from Applied to Offer. Built with Flask, SQLite, React, and the Gemini API."
+          description="A Chrome extension and web dashboard, powered by AI web scraping and clustering, that finds LinkedIn referrals and organizes job postings to make job hunting easier."
           image={resumeExtension}
           imageAlt="Referral Finder's Clusters tab, showing saved jobs grouped into Full Stack Cloud Engineering and General Software Engineering on a job map"
           link={{ label: "GitHub", href: "https://github.com/ppranav03/resume_extension" }}
@@ -103,26 +103,26 @@ export default function Projects() {
         <ProjectCard
           title="GMAP: Agentic Penetration Testing"
           image={gmap}
-          description="A Virginia Tech capstone supported by Boeing: an AI agent that runs penetration tests. Built on LangGraph, it re-plans after each tool's output instead of following a fixed script, runs recon on its own, and asks for human approval before any exploit. Across 47 vulnerable Vulhub environments it found 110 vulnerabilities, with an 85% detection rate."
+          description="An AI agent that searches computer systems for security weaknesses, built as a Virginia Tech capstone with Boeing. It chooses each next step based on what the last tool found, and waits for a human to approve any exploit before running it."
           link={{ label: "GitHub", href: "https://github.com/ameyadeshmukh/GMAP/tree/pranav-sprint5" }}
         />
         <ProjectCard
           title="Aviate.ai"
           image={aviateAI}
-          description="A hackathon app, built in 36 hours, that identifies birds by their calls while you hike. It recognizes species from live audio with the BirdNET model (over 85% accuracy), lets you look back on and share past sightings, and saves every sighting to a database researchers can use to track bird populations. Built with React, Material UI, Flask, and MongoDB."
+          description="A hackathon app built in 36 hours that identifies birds by their calls while you hike and saves sightings for researchers. Built with React, Material UI, Flask, and MongoDB."
           link={{ label: "Devpost", href: "https://devpost.com/software/aviate-ai" }}
         />
         <ProjectCard
           title="Wine ML"
           image={wineML}
-          description="A machine learning pipeline that predicts a wine's price from its Wine Enthusiast review. It combines one-hot encoded country, province, variety, region and points with 5,000 TF-IDF features from the review text, and trains on a log-transformed price. It compares Linear Regression, Ridge, Lasso and Gradient Boosting on RMSE, MAE and R² using scikit-learn pipelines, and plots the boosting error against training iterations."
+          description="A machine learning model that predicts a wine's price from its tasting notes. It combines reviews with details like region and grape variety, and compares several models to see which one predicts best."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/wine_predictions_ml" }}
         />
         <ProjectCard
           title="Card Gallery"
           image={cardGallery}
           imageAlt="The Card Gallery site: a grid of photos styled as trading cards, with one card tilted and glowing under the cursor"
-          description="A personal photo gallery styled as holographic Pokémon-style trading cards, built with plain HTML, CSS, and JavaScript. Visitors tear open a booster pack that deals the cards out face down; cards tilt and catch the light under the cursor or as you tilt your phone, rare cards glow and sparkle, and tapping one spins it to the center of the screen."
+          description="A personal photo gallery styled as collectible trading cards, with holographic effects that react to your cursor and to tilting your phone. Built with plain HTML, CSS, and JavaScript."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/card-gallery" }}
           liveUrl="https://ppranav03.github.io/card-gallery/"
         />
