@@ -92,6 +92,7 @@ export default function Projects() {
           imageAlt="A laptop screen showing the ChatGPT announcement page"
           description="What are people talking about in tech right now? A multi-agent assistant that answers questions about the latest tech news and points back to where each answer came from, built with retrieval-augmented generation, a vector database, and large language models."
           link={{ label: "GitHub", href: "https://github.com/ppranav03/murmur" }}
+          liveUrl="https://murmur-chat.streamlit.app/"
         />
         <ProjectCard
           title="Referral Finder"
