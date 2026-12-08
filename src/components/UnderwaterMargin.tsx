@@ -55,7 +55,8 @@ export default function UnderwaterMargin() {
   const container = useRef<HTMLDivElement>(null);
 
   useGSAP(
-    () => {
+    // contextSafe wraps functions that run later (like click handlers), so their tweens get cleaned up too
+    (_context, contextSafe) => {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 1280px) and (prefers-reduced-motion: no-preference)", () => {
@@ -117,6 +118,81 @@ export default function UnderwaterMargin() {
             }
           );
         });
+
+        // 5) Feeding: click the water to drop food, and the closest fish swims over to eat it.
+        // Each fish is three boxes, so each movement has its own element:
+        //   .fish (scroll + drift)  >  .fish-body (swim to food)  >  .fish-art (turn around)
+        const box = container.current;
+        if (box) {
+          // contextSafe: tweens made later (on click) still get cleaned up by useGSAP
+          const feed = contextSafe!((e: MouseEvent) => {
+            const boxRect = box.getBoundingClientRect();
+
+            // Drop a crumb of food where you clicked. We make it with plain DOM code
+            // (not React) because it only lives for a couple of seconds.
+            const food = document.createElement("span");
+            food.textContent = "*";
+            food.className = "absolute text-sm font-bold text-accent";
+            food.style.left = `${e.clientX - boxRect.left}px`;
+            food.style.top = `${e.clientY - boxRect.top}px`;
+            box.appendChild(food);
+
+            // The food sinks a little, then waits to be eaten
+            gsap.fromTo(food, { y: -8, autoAlpha: 0 }, { y: 16, autoAlpha: 1, duration: 0.8, ease: "power1.out" });
+
+            // Find the closest fish (straight-line distance between centers)
+            const bodies = gsap.utils.toArray<HTMLElement>(".fish-body");
+            const center = (el: HTMLElement) => {
+              const r = el.getBoundingClientRect();
+              return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            };
+            const foodX = e.clientX;
+            const foodY = e.clientY + 16; // where the food ends up after sinking
+            let closest = bodies[0];
+            let bestDistance = Infinity;
+            bodies.forEach((body) => {
+              const c = center(body);
+              const distance = Math.hypot(c.x - foodX, c.y - foodY);
+              if (distance < bestDistance) {
+                bestDistance = distance;
+                closest = body;
+              }
+            });
+            if (!closest) return;
+
+            // How far the fish has to go. We add its current offset, in case it's
+            // still on its way back from the last snack.
+            const c = center(closest);
+            const dx = foodX - c.x;
+            const dy = foodY - c.y;
+            const startX = Number(gsap.getProperty(closest, "x"));
+            const startY = Number(gsap.getProperty(closest, "y"));
+
+            // Which way the art points: +1 = right, -1 = left (stored on the outer .fish)
+            const facing = Number(closest.parentElement?.dataset.facing ?? 1);
+            const art = closest.querySelector(".fish-art");
+            // scaleX: -1 mirrors the fish so it faces where it's going
+            const faceTowards = (direction: number) => gsap.set(art, { scaleX: Math.sign(direction) === facing ? 1 : -1 });
+
+            const trip = gsap.timeline();
+            trip
+              .call(() => faceTowards(dx))
+              // swim to the food
+              .to(closest, { x: startX + dx, y: startY + dy, duration: 0.9, ease: "power2.inOut" })
+              // eat it: the food pops and vanishes
+              .to(food, { scale: 0, autoAlpha: 0, duration: 0.15, onComplete: () => food.remove() })
+              // a little happy wiggle
+              .to(closest, { rotation: 8, duration: 0.1, yoyo: true, repeat: 3 })
+              // turn around and swim home
+              .call(() => faceTowards(-dx), undefined, "+=0.4")
+              .to(closest, { x: 0, y: 0, duration: 1.6, ease: "sine.inOut" })
+              .call(() => faceTowards(facing));
+          });
+
+          box.addEventListener("click", feed);
+          // Runs when the media query stops matching, or when the component unmounts
+          return () => box.removeEventListener("click", feed);
+        }
       });
     },
     { scope: container }
@@ -124,21 +200,32 @@ export default function UnderwaterMargin() {
 
   return (
     // Right margin only, on screens 1280px+ (same as the anchor on the left)
+    // motion-safe: = only when the visitor hasn't turned on "reduce motion".
+    // Then the column catches clicks (for feeding) and shows a pointer cursor.
     <div
       ref={container}
-      className="pointer-events-none absolute inset-y-0 right-8 hidden w-28 overflow-hidden xl:block"
+      className="pointer-events-none absolute inset-y-0 right-8 hidden w-28 overflow-hidden motion-safe:pointer-events-auto motion-safe:cursor-pointer xl:block"
       aria-hidden="true"
+      title="Click to feed the fish"
     >
       {fishes.map((fish, i) => (
-        <pre
+        <div
           key={i}
-          className={`fish absolute font-bold ${fish.small ? "text-xs" : "text-sm"} ${fish.accent ? "text-accent/70" : "text-hero/50"}`}
+          className="fish absolute"
           style={{ top: fish.top, left: fish.left }}
           data-swim={fish.swim}
           data-rise={fish.rise}
+          // Art that starts with "<" has its head on the left, so it faces left (-1)
+          data-facing={fish.art.trimStart().startsWith("<") ? -1 : 1}
         >
-          {fish.art}
-        </pre>
+          <div className="fish-body">
+            <pre
+              className={`fish-art font-bold ${fish.small ? "text-xs" : "text-sm"} ${fish.accent ? "text-accent/70" : "text-hero/50"}`}
+            >
+              {fish.art}
+            </pre>
+          </div>
+        </div>
       ))}
 
       {bubbles.map((bubble, i) => (

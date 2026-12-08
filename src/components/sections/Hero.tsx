@@ -162,8 +162,7 @@ export default function Hero() {
         <h1 className="text-5xl font-bold md:text-7xl lg:whitespace-nowrap">Hi, I&apos;m Pranav!</h1>
         {/* TODO: write a one-line intro about yourself */}
         {/* max-w-xl keeps the quote from stretching too wide on big screens */}
-        <p className="mt-4 text-lg text-white/70 md:max-w-l md:text-l">&quot;If you don&apos;t take risks, you can&apos;t create a future&quot; - Monkey D. Luffy</p>
-      </div>
+        <p className="mt-4 text-lg text-white/70 md:max-w-l md:text-l">&quot;The only thing predictable about life is its unpredictability&quot;</p>      </div>
 
       {/* Wave rows: the ones later in the HTML are drawn in front of earlier ones */}
       <pre className="layer-waves-back absolute bottom-20 -left-1/2 w-[200%] text-xs text-white/20" aria-hidden="true">
@@ -193,8 +192,6 @@ export default function Hero() {
 
       {/* Front waves sit IN FRONT of the ship, so the hull looks like it's in the water */}
       <pre className="layer-waves-front absolute bottom-4 -left-1/2 w-[200%] text-base text-white/70" aria-hidden="true">
-
-
         {wavesFront}
       </pre>
     </section>
