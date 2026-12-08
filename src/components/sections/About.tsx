@@ -98,7 +98,7 @@ export default function About() {
       {/* Intro on the left and photos on the right; on phones the photos go on top (flex-col-reverse) */}
       <div className="mt-6 flex flex-col-reverse gap-10 md:flex-row md:items-start">
         <div className="max-w-3xl flex-1">
-          <p className="reveal text-lg leading-relaxed text-muted">Hello, I&apos;m Pranav. I&apos;m a graduate from Virginia Tech and aspiring software engineer.
+          <p className="reveal text-lg leading-relaxed text-muted">Hello, I&apos;m Pranav. I&apos;m a graduate from Virginia Tech and software engineer at IBM.
             My passions are in cloud development, machine learning, and automation. I don’t just write code, I build end-to-end architectures that solve real-world problems. I love to talk tech, jump into deep technical discussions, and am constantly tinkering with new tools.
           </p>
           {/* <p className="reveal mt-4 text-lg leading-relaxed text-muted">
