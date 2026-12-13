@@ -61,13 +61,38 @@ const wavesBack = "   ~    ~~   ".repeat(80);
 const wavesMid = " ~^~   ~~^~  ".repeat(80);
 const wavesFront = "~~^~~~~^~~~~^".repeat(80);
 
+// The whale is a list of normal strings (not String.raw), because it has backticks (`)
+// that would end a template string. In a normal string, "\\" is ONE backslash.
+const whaleSpout = ["       .", '      ":"'];
+const whaleBody = [
+  '    ___:____     |"\\/"|',
+  "  ,'        `.    \\  /",
+  "  |  O        \\___/  |",
+];
+
+// Draws ASCII lines with the hero's background color behind the characters, so the
+// waves and mountains behind the whale don't show through it. The spaces at the start
+// of each line stay see-through; only the drawn part gets a background.
+function SolidAscii({ lines }: { lines: string[] }) {
+  return lines.map((line, i) => {
+    const indent = line.length - line.trimStart().length;
+    return (
+      <span key={i} className="block">
+        {line.slice(0, indent)}
+        <span className="bg-hero">{line.trim()}</span>
+      </span>
+    );
+  });
+}
+
 export default function Hero() {
   // The scope ref: GSAP only looks for classes like ".layer-text" inside this section,
   // and useGSAP cleans up every animation here when the component unmounts.
   const container = useRef<HTMLElement>(null);
 
   useGSAP(
-    () => {
+    // contextSafe wraps event handlers, so animations they start get cleaned up too
+    (_context, contextSafe) => {
       // matchMedia runs the code inside only when the media query matches.
       // People who turn on "reduce motion" in their OS see a still scene.
       const mm = gsap.matchMedia();
@@ -122,6 +147,48 @@ export default function Hero() {
           .to(".layer-sail", { xPercent: -150 }, 0);
 
         // TODO: try adding more numbers to the rotation list for faster rocking
+
+        // The "scroll" arrow bounces gently, forever
+        gsap.to(".scroll-arrow", { y: 6, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        // The whale rests at the surface: pushed down so only its back shows above the water.
+        // yPercent is a percent of the whale's own height (the water hides the rest).
+        gsap.set(".whale", { yPercent: 45 });
+        gsap.set(".whale-spout", { autoAlpha: 0, scaleY: 0, transformOrigin: "50% 100%" });
+
+        // It bobs up and down a little (on the inner box, so it doesn't fight the breach)
+        gsap.to(".whale-art", { y: 3, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        // Every few seconds it puffs a little spout, so people notice it
+        const puffs = gsap
+          .timeline({ repeat: -1, repeatDelay: 6, delay: 3 })
+          .to(".whale-spout", { autoAlpha: 1, scaleY: 0.7, duration: 0.4, ease: "power2.out" })
+          .to(".whale-spout", { autoAlpha: 0, scaleY: 0, duration: 0.6, ease: "power1.in" });
+
+        // Click the whale: it leaps out of the water, blows a big spout, and sinks back down
+        let leap: gsap.core.Timeline | undefined;
+        const breach = contextSafe!(() => {
+          if (leap?.isActive()) return; // already mid-leap: ignore extra clicks
+
+          puffs.pause(); // no little puffs during the big one
+
+          leap = gsap
+            .timeline({ onComplete: () => void puffs.restart(true) }) // restart(true) = wait out the delay again
+            // leap: all the way out and a bit above the water, tilting up
+            .to(".whale", { yPercent: -15, rotation: -6, duration: 0.6, ease: "power2.out" })
+            // a tall spout shoots up near the top of the leap
+            .to(".whale-spout", { autoAlpha: 1, scaleY: 1.4, duration: 0.3, ease: "back.out(3)" }, "-=0.2")
+            // hang in the air for a moment
+            .to(".whale", { rotation: 4, duration: 0.5, ease: "sine.inOut" })
+            .to(".whale-spout", { autoAlpha: 0, scaleY: 0, duration: 0.4 }, "<")
+            // splash back down to resting
+            .to(".whale", { yPercent: 45, rotation: 0, duration: 0.9, ease: "power2.in" });
+        });
+
+        const whale = container.current?.querySelector(".whale");
+        whale?.addEventListener("click", breach);
+        // Runs when this media query stops matching (e.g. reduce motion turned on) or on unmount
+        return () => whale?.removeEventListener("click", breach);
       });
     },
     { scope: container }
@@ -162,7 +229,21 @@ export default function Hero() {
         <h1 className="text-5xl font-bold md:text-7xl lg:whitespace-nowrap">Hi, I&apos;m Pranav!</h1>
         {/* TODO: write a one-line intro about yourself */}
         {/* max-w-xl keeps the quote from stretching too wide on big screens */}
-        <p className="mt-4 text-lg text-white/70 md:max-w-l md:text-l">&quot;The only thing predictable about life is its unpredictability&quot;</p>      </div>
+        <p className="mt-4 text-lg text-white/70 md:max-w-l md:text-l">&quot;The only thing predictable about life is its unpredictability&quot;</p>
+
+        {/* Scroll hint. It's a link, so clicking it also jumps to About (Lenis makes it smooth).
+            It fades away with the rest of this text as you scroll. */}
+        <a
+          href="#about"
+          className="mt-10 inline-flex items-center gap-2 text-sm text-white/50 transition-colors hover:text-white"
+        >
+          Scroll to set sail
+          {/* aria-hidden: the arrow is decoration, the words already say it */}
+          <span className="scroll-arrow inline-block" aria-hidden="true">
+            ↓
+          </span>
+        </a>
+      </div>
 
       {/* Wave rows: the ones later in the HTML are drawn in front of earlier ones */}
       <pre className="layer-waves-back absolute bottom-20 -left-1/2 w-[200%] text-xs text-white/20" aria-hidden="true">
@@ -171,6 +252,29 @@ export default function Hero() {
       <pre className="layer-waves-mid absolute bottom-12 -left-1/2 w-[200%] text-sm text-white/40" aria-hidden="true">
         {wavesMid}
       </pre>
+
+      {/*
+        The whale. The outer box is the "sea": overflow-hidden cuts off anything below its
+        bottom edge, which sits at the front-wave line, so the whale looks half underwater.
+        Only on tablets and up; on phones the ship takes the bottom of the screen.
+        pointer-events-none on the sea + pointer-events-auto on the button = only the
+        visible part of the whale is clickable.
+      */}
+      <div className="pointer-events-none absolute bottom-7 left-[16%] hidden h-36 w-64 overflow-hidden md:block">
+        {/* The click handler is added in the useGSAP code above, next to the animations it runs */}
+        <button
+          type="button"
+          aria-label="Make the whale jump"
+          title="Click me!"
+          className="whale pointer-events-auto absolute bottom-0 left-0 cursor-pointer text-left"
+        >
+          <pre className="whale-art text-sm leading-tight text-white/80">
+            {/* The spout scales up from its bottom, so it looks like it shoots out of the blowhole */}
+            <span className="whale-spout block">{whaleSpout.join("\n")}</span>
+            <SolidAscii lines={whaleBody} />
+          </pre>
+        </button>
+      </div>
       {/*
         The ship uses three boxes so each has one job:
         1. the outer div places it with Tailwind (bottom-center on phones, right on desktop)
